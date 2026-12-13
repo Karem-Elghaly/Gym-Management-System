@@ -1,321 +1,320 @@
-# Marea – Restaurant Ordering & Management Platform
+# Gym Management System
 
-![.NET 9](https://img.shields.io/badge/.NET-9.0-512BD4?logo=dotnet)
-![ASP.NET Core MVC](https://img.shields.io/badge/ASP.NET%20Core-MVC-5C2D91)
-![Entity Framework Core](https://img.shields.io/badge/EF%20Core-9.0-512BD4)
+![ASP.NET Core 9](https://img.shields.io/badge/ASP.NET%20Core-9.0-512BD4?logo=dotnet)
+![C#](https://img.shields.io/badge/Language-C%23-239120?logo=csharp)
+![Entity Framework Core](https://img.shields.io/badge/Entity%20Framework-Core-512BD4)
 ![SQL Server](https://img.shields.io/badge/Database-SQL%20Server-CC2927?logo=microsoftsqlserver)
-![Architecture](https://img.shields.io/badge/Architecture-Clean%20Architecture-success)
+![Architecture](https://img.shields.io/badge/Architecture-Layered%20Architecture-success)
 
-**Marea** is a full-featured restaurant ordering and management platform built with ASP.NET Core 9 MVC.
+A web-based Gym Management System built with **ASP.NET Core 9 MVC, Entity Framework Core, and SQL Server**, designed to manage the daily operations of a gym through a centralized administrative platform.
 
-The platform provides a complete restaurant management experience, allowing customers to browse menus, place delivery orders, make online payments, reserve tables, and track their orders in real time.
+The system helps gym administrators and staff manage members, subscriptions, payments, training classes, trainers, and attendance while enforcing essential business rules to ensure accurate records and reliable operations.
 
-Restaurant administrators and staff can manage daily operations through a dedicated dashboard, including orders, reservations, menu items, promotions, users, and business analytics.
-
-The project was developed end-to-end, covering application architecture, database design, business logic, authentication, payment integration, real-time communication, security, and user interface development.
-
----
+The project focuses on practical backend development, business logic implementation, database management, authentication, authorization, and maintainable application architecture.
 
 ## Table of Contents
 
 - [Key Features](#key-features)
+- [Business Logic Highlights](#business-logic-highlights)
 - [Technology Stack](#technology-stack)
 - [Architecture](#architecture)
-- [Engineering Highlights](#engineering-highlights)
-- [Database and Business Logic](#database-and-business-logic)
-- [Testing](#testing)
+- [Design Decisions](#design-decisions)
+- [Screenshots](#screenshots)
 - [Getting Started](#getting-started)
-- [Configuration](#configuration)
-- [Demo Accounts](#demo-accounts)
-- [Roadmap](#roadmap)
+- [User Roles](#user-roles)
+- [Known Limitations](#known-limitations)
+- [What I Learned](#what-i-learned)
 - [Author](#author)
 
 ## Key Features
 
-### Customer Features
+### Member Management
+- Add, update, search, and paginate gym members.
+- Upload and manage member profile photos.
+- Prevent duplicate phone numbers.
+- View member subscription history.
+- Track paid amounts and outstanding balances.
 
-- **Menu Browsing:** Browse dishes with search, category filters, sorting, and pagination.
-- **Dish Details:** View detailed dish information, submit eligible reviews, and manage favorites.
-- **Shopping Cart:** Supports guest and authenticated carts, with automatic cart merging after login.
-- **Flexible Checkout:** Place orders using cash on delivery or online card payments.
-- **Promo Codes:** Apply promotional discounts with real-time price previews.
-- **Order History:** View previous orders and their current statuses.
-- **Live Order Tracking:** Track order status changes instantly using SignalR without refreshing the page.
-- **Table Reservations:** Book restaurant tables with automatic table assignment based on availability and capacity.
+### Subscription Management
+- Create and renew subscriptions.
+- Freeze and unfreeze subscriptions.
+- Cancel subscriptions.
+- Enforce one open subscription per member (active or frozen).
+- Automatically schedule renewals to start after the current subscription ends.
 
-### Admin and Staff Features
+### Payment Management
+- Record initial subscription payments.
+- Support additional and installment payments.
+- Track total subscription price, paid amount, and remaining balance.
+- Prevent payments that exceed the outstanding balance.
 
-- **Admin Dashboard:** Monitor daily sales, pending orders, reservations, revenue, sales trends, and popular dishes.
-- **Order Management:** Manage orders through a controlled status workflow.
-- **Real-Time Notifications:** Automatically notify customers when their order status changes.
-- **Payment Management:** Process eligible Stripe refunds when paid orders are cancelled.
-- **Menu Management:** Create, update, and manage dishes and categories.
-- **Table Management:** Manage restaurant tables and reservation availability.
-- **Promotion Management:** Create and manage discount codes.
-- **Reservation Management:** Approve or decline customer reservations.
-- **User Management:** Manage Admin, Staff, and Customer roles with safeguards against removing the last administrator.
-- **Secure Image Uploads:** Validate uploaded images before storing them.
+### Classes and Booking
+- Schedule training classes and assign trainers.
+- Define class capacity limits.
+- Prevent overlapping classes in a trainer's schedule.
+- Allow members to book and cancel classes.
+- Reuse existing booking records when a member books again after cancellation.
+- Verify subscription validity for the scheduled class date.
+
+### Attendance Management
+- Check in members using their phone numbers.
+- Require an active subscription for attendance check-in.
+- Record attendance check-in and check-out times.
+
+### Dashboard and Reporting
+- Total registered members.
+- Active subscriptions.
+- Subscriptions expiring within the next seven days.
+- Today's attendance.
+- Upcoming training classes.
+- Monthly revenue overview.
+
+## Business Logic Highlights
+
+The project implements several business rules designed to reflect real-world gym operations:
+
+- **Subscription Freezing:** Freezing a subscription extends its expiration date by the number of frozen days, ensuring members do not lose their paid subscription time.
+- **Historical Price Preservation:** Each subscription stores its original purchase price, so future changes to membership plan prices do not affect existing subscriptions.
+- **Installment Payments:** Members can pay their subscription balance through multiple payments, with overpayment protection.
+- **Automatic Renewal Scheduling:** Renewals begin the day after the current subscription expires, preventing overlapping subscription periods.
+- **Booking Validation:** Class booking checks class capacity, trainer schedule conflicts, and subscription validity on the class date.
+- **Automatic Subscription Expiration:** A background service checks and closes expired subscriptions daily.
 
 ## Technology Stack
 
 | Area | Technology |
 |---|---|
-| Framework | ASP.NET Core 9 MVC |
-| Language | C# |
-| Frontend | Razor Views, HTML, CSS, Bootstrap 5, JavaScript |
+| Backend Framework | ASP.NET Core 9 MVC |
+| Programming Language | C# |
+| ORM | Entity Framework Core |
 | Database | SQL Server |
-| ORM | Entity Framework Core 9 |
 | Authentication | ASP.NET Core Identity |
 | Authorization | Role-Based Authorization |
-| Real-Time Communication | SignalR |
-| Payment Integration | Stripe Checkout, Webhooks, Refunds |
 | Validation | FluentValidation |
-| Object Mapping | Mapperly |
+| Object Mapping | AutoMapper |
 | Logging | Serilog |
-| Charts | Chart.js |
-| Architecture | Clean Architecture |
-| Design Patterns | Repository, Unit of Work, Decorator, Options, Result |
+| Frontend | HTML, CSS, JavaScript |
+| UI Framework | Bootstrap 5 |
+| Icons | Bootstrap Icons |
+| Background Processing | Hosted Background Service |
 
 ## Architecture
 
-The application follows **Clean Architecture**, separating business logic from infrastructure and presentation concerns.
+The application follows a **Layered Architecture**, separating presentation, business logic, and data access responsibilities.
 
-The solution is organized into four main projects:
+### Project Structure
 
 ```text
-src/
-├── Restaurant.Domain/
-│   ├── Entities/
-│   └── Enums/
+Gym Management System/
 │
-├── Restaurant.Application/
+├── Gym Management System/
+│   ├── Controllers/
+│   ├── Views/
+│   ├── Middleware/
+│   └── Application Startup
+│
+├── GymSystem.BLL/
 │   ├── Services/
-│   ├── DTOs/
+│   ├── ViewModels/
 │   ├── Validators/
-│   ├── Mappers/
-│   └── Interfaces/
+│   └── AutoMapper Profiles
 │
-├── Restaurant.Infrastructure/
+├── GymSystem.DAL/
+│   ├── Entities/
 │   ├── Data/
+│   ├── Configurations/
 │   ├── Repositories/
-│   ├── Identity/
-│   └── Payments/
+│   ├── UnitOfWork/
+│   └── Migrations/
 │
-└── Restaurant.Web/
-    ├── Controllers/
-    ├── Views/
-    ├── Hubs/
-    ├── Middleware/
-    └── Configuration/
+├── docs/
+│   └── Screenshots/
+│
+└── Gym Management System.sln
 ```
 
-### Dependency Flow
+### Responsibilities
 
-```mermaid
-flowchart TD
-    Web --> Application
-    Web --> Infrastructure
-    Infrastructure --> Application
-    Application --> Domain
+- **Presentation Layer:** Handles HTTP requests, MVC controllers, views, middleware, and user interaction.
+- **Business Logic Layer (BLL):** Contains application services, business rules, ViewModels, validation, and object mapping.
+- **Data Access Layer (DAL):** Handles database entities, Entity Framework Core, database configurations, repositories, and Unit of Work.
+
+### Request Processing Flow
+
+```text
+HTTP Request
+     |
+     v
+Controller
+     |
+     v
+FluentValidation
+     |
+     v
+Business Service (BLL)
+     |
+     v
+Unit of Work / Repository
+     |
+     v
+Entity Framework Core
+     |
+     v
+SQL Server
 ```
 
-### Design Patterns
+## Design Decisions
 
-- **Repository Pattern:** Abstracts data access operations.
-- **Unit of Work:** Coordinates database operations.
-- **Decorator Pattern:** Implements menu caching without changing the underlying service.
-- **Options Pattern:** Manages strongly typed application configuration.
-- **Result Pattern:** Handles expected business failures without relying on exceptions for normal application flow.
+### Repository and Unit of Work Patterns
+Separate business operations from database access and coordinate persistence operations through a centralized Unit of Work.
 
-## Engineering Highlights
+### Input Validation and Business Rules
+Validation is handled at two levels:
 
-### Reliable Payment Processing
+- **FluentValidation:** Validates incoming data and input requirements.
+- **Business Services:** Enforce application-specific rules and throw typed exceptions when business operations are invalid.
 
-- Stripe Checkout integration for online card payments.
-- Webhook signature verification to ensure incoming events are authentic.
-- Idempotent webhook processing to prevent duplicate payment operations.
-- Payment verification through Stripe rather than trusting browser redirects.
-- Refund support for eligible cancelled paid orders.
+### Soft Delete
+Implements soft deletion using Entity Framework Core global query filters.
 
-### Order Management
+Deleted records remain in the database to preserve historical information, such as subscriptions and payments.
 
-- Controlled order state transitions.
-- Validation of business rules before changing order status.
-- Payment verification before allowing paid orders to proceed to preparation.
-- Price and dish-name snapshots stored with order items to preserve historical order information.
+Filtered unique indexes allow previously used phone numbers to be reused after a member is deleted.
 
-### Reservation Management
+### Audit Fields
+Automatically manages audit information, including creation, update, and deletion timestamps and user information through customized `SaveChanges` operations.
 
-- Automatic assignment of the smallest available table that meets the requested capacity.
-- Prevention of overlapping reservations within the defined two-hour booking window.
-- Limits on upcoming reservations per customer.
+### Global Exception Handling
+Centralized exception middleware handles application errors:
 
-### Security
+- `NotFoundException` for missing resources.
+- `BusinessRuleException` for invalid business operations.
+- Unexpected exceptions are logged using Serilog.
 
-- ASP.NET Core Identity authentication.
-- Role-Based Authorization.
-- CSRF protection for state-changing requests.
-- Content Security Policy (CSP) and security headers.
-- Account lockout and rate limiting.
-- Protection against Insecure Direct Object References (IDOR).
-- Open redirect protection.
-- Image validation using file signatures.
-- Administrative role-change safeguards.
+### Background Processing
+A hosted background service automatically checks for overdue subscriptions and updates their expiration status daily.
 
-### Performance and User Experience
+## Screenshots
 
-- Menu caching using the Decorator Pattern.
-- Token-based cache invalidation after administrative changes.
-- Server-side pagination and filtering.
-- Progressive enhancement: forms remain functional without JavaScript.
-- AJAX enhancements for a smoother user experience.
-- Accessible UI with keyboard navigation, visible focus indicators, and reduced-motion support.
+The following screenshots illustrate the main application screens.
 
-## Database and Business Logic
+### Dashboard
 
-The application uses SQL Server with Entity Framework Core 9 for data persistence and database management.
+![Dashboard](docs/dashboard.png)
 
-The data model supports the platform's main business operations, including:
+### Member Management and Subscriptions
 
-- Users and role management.
-- Menu items and categories.
-- Shopping carts and cart items.
-- Orders and order items.
-- Payments and refunds.
-- Restaurant tables and reservations.
-- Customer reviews and favorites.
-- Promotional codes.
+| Members | Subscription Details |
+|---|---|
+| ![Members](docs/members.png) | ![Subscription](docs/subscription.png) |
 
-Database migrations are used to manage schema changes, while application-level business rules protect critical operations such as payments, reservations, and order processing.
+### Classes and Attendance
 
-## Testing
-
-The project includes automated tests for important business services, including:
-
-- Cart Service Tests.
-- Menu Service Tests.
-- Order Service Tests.
-
-Run the test suite from the solution root:
-
-```bash
-dotnet test
-```
+| Classes | Attendance |
+|---|---|
+| ![Classes](docs/classes.png) | ![Attendance](docs/attendance.png) |
 
 ## Getting Started
 
 ### Prerequisites
 
-Before running the application, make sure you have:
+Make sure the following tools are installed:
 
 - .NET 9 SDK.
-- SQL Server, LocalDB, or SQL Server Express.
-- Visual Studio 2022 or a compatible IDE (optional).
-- Stripe test account (optional, for online payments).
+- SQL Server, SQL Server Express, or LocalDB.
+- Visual Studio 2022 or another compatible IDE.
 
 ### Installation
 
-Clone the repository:
+**1. Clone the repository**
 
 ```bash
-git clone https://github.com/Karem-Elghaly/RestaurantMVC.git
-cd RestaurantMVC
+git clone https://github.com/Karem-Elghaly/Gym-Management-System.git
+cd Gym-Management-System
 ```
 
-Configure the database connection using .NET User Secrets:
+**2. Configure the application**
 
-```bash
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=(localdb)\\MSSQLLocalDB;Database=RestaurantDb;Trusted_Connection=True;TrustServerCertificate=True" --project src/Restaurant.Web
-```
+Locate the `Gym Management System` web project.
 
-Apply database migrations:
-
-```bash
-dotnet ef database update --project src/Restaurant.Infrastructure --startup-project src/Restaurant.Web
-```
-
-Run the application:
-
-```bash
-dotnet run --project src/Restaurant.Web
-```
-
-The application applies its configured startup initialization and seeds development demo data when the Development environment is enabled.
-
-Open the application using the local URL displayed in the terminal.
-
-## Configuration
-
-The following settings are used by the application:
-
-| Configuration Key | Description |
-|---|---|
-| `ConnectionStrings:DefaultConnection` | SQL Server connection string |
-| `Stripe:SecretKey` | Stripe secret API key |
-| `Stripe:WebhookSecret` | Stripe webhook signing secret |
-| `Seed:AdminEmail` | Initial administrator email |
-| `Seed:AdminPassword` | Initial administrator password |
-| `Seed:IncludeDemoData` | Controls demo data initialization outside Development |
-| `Seed:IncludeBulkData` | Controls additional test data generation |
-
-Sensitive configuration values should be stored using User Secrets during development and environment variables in production.
-
-Never commit real API keys, passwords, or production connection strings to source control.
-
-## Demo Accounts
-
-The following accounts are intended for local development only:
-
-| Role | Email | Password |
-|---|---|---|
-| Admin | `admin@restaurant.com` | `Admin@123` |
-| Staff | `staff@restaurant.com` | `Staff@123` |
-| Customer | `customer@restaurant.com` | `Customer@123` |
-
-**Security Note:** Demo credentials must never be used in production environments.
-
-## Stripe Payment Testing
-
-Online card payments require Stripe test credentials.
-
-Configure the secret key:
-
-```bash
-dotnet user-secrets set "Stripe:SecretKey" "sk_test_..." --project src/Restaurant.Web
-```
-
-Install and configure the Stripe CLI, then forward webhook events to the application:
-
-```bash
-stripe listen --forward-to http://localhost:5161/Payment/Webhook
-```
-
-Configure the webhook signing secret returned by Stripe CLI:
-
-```bash
-dotnet user-secrets set "Stripe:WebhookSecret" "whsec_..." --project src/Restaurant.Web
-```
-
-Use Stripe's official test card for payment testing:
+Copy:
 
 ```text
-Card Number: 4242 4242 4242 4242
-Expiry Date: Any future date
-CVC: Any three digits
+appsettings.Development.example.json
 ```
 
-Without Stripe configuration, the application supports cash on delivery while online card payments remain unavailable.
+to:
 
-## Roadmap
+```text
+appsettings.Development.json
+```
 
-Potential future improvements include:
+Configure your own database connection and administrator credentials.
 
-- Email confirmation and password reset workflows.
-- Redis-based distributed caching and rate limiting.
-- Cloud storage integration for dish images.
-- Docker support and containerized deployment.
-- Continuous Integration and Continuous Deployment (CI/CD).
-- Expanded integration and end-to-end test coverage.
+**3. Database Configuration**
+
+If you are not using LocalDB, update the following configuration:
+
+```text
+ConnectionStrings:DefaultConnection
+```
+
+Use your own SQL Server connection details.
+
+**4. Run the Application**
+
+Open the solution in Visual Studio or run the project using the .NET CLI.
+
+The application initializes the database, applies migrations, and seeds the default membership plans and administrator account during startup.
+
+**5. Sign In**
+
+Use the administrator credentials configured in your development settings.
+
+### Development Demo Data
+
+When `SeedDevData` is enabled in the Development environment, the application generates sample data, including:
+
+- Members.
+- Subscriptions.
+- Payments.
+- Training classes.
+- Attendance records.
+
+This allows developers to explore the application's functionality without manually entering all the data.
+
+## User Roles
+
+The system supports role-based access control with three main roles:
+
+| Role | Responsibilities |
+|---|---|
+| Admin | Full system access, including record deletion, subscription cancellation, and user management. |
+| Receptionist | Manage members, subscriptions, payments, attendance, classes, trainers, and membership plans without deletion permissions. |
+| Trainer | View assigned training classes. |
+
+**Note:** Trainer dashboard access and redirection should be verified against the implemented authorization and dashboard routing behavior.
+
+## Known Limitations
+
+The following limitations are currently identified:
+
+- **Concurrent Operations:** Simultaneous requests may both pass checks for one open subscription per member or the last available class seat. Serializable transactions or appropriate database-level constraints are needed to eliminate these race conditions.
+- **UTC Date Boundaries:** Timestamps are stored in UTC, so attendance day boundaries currently follow UTC rather than the gym's local timezone.
+- **Automated Testing:** Automated unit and integration tests have not yet been implemented.
+
+## What I Learned
+
+Working on this project strengthened my practical understanding of:
+
+- Designing layered ASP.NET Core applications.
+- Separating validation, business rules, and data access responsibilities.
+- Implementing Repository and Unit of Work patterns.
+- Managing subscription lifecycles and installment-based payments.
+- Handling soft deletion, filtered unique indexes, and historical data preservation.
+- Implementing role-based authorization and centralized exception handling.
+- Building background services for scheduled business operations.
+- Translating real-world gym requirements into maintainable backend logic.
 
 ## Author
 
@@ -324,7 +323,8 @@ Potential future improvements include:
 
 - [GitHub](https://github.com/Karem-Elghaly)
 - [LinkedIn](https://www.linkedin.com/in/karem-elghaly-a7b3a2396)
+- Email: karemelghaly27@gmail.com
 
 ---
 
-*Built with ASP.NET Core 9, Clean Architecture, and a focus on secure, maintainable, and scalable backend development.*
+*Developed using C#, ASP.NET Core 9, Entity Framework Core, and SQL Server.*
